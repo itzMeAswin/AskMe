@@ -8,10 +8,20 @@ const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+  }, [theme]);
 
   useEffect(() => {
     fetch(`${API_URL}/chats`)
@@ -22,10 +32,18 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"));
+  };
+
+  const toggleSidebar = () => {
+    setSidebarOpen((prev) => !prev);
+  };
+
   const handleNewChat = () => {
     setActiveChatId(null);
     setMessages([]);
-    setSidebarOpen(false);
+    if (window.innerWidth < 1024) setSidebarOpen(false);
   };
 
   const handleDeleteChat = async (id) => {
@@ -65,7 +83,7 @@ export default function App() {
     } catch (err) {
       setMessages([
         ...updatedMessages,
-        { role: "model", text: "⚠️ Could not reach AskMe server." },
+        { role: "model", text: "⚠️ Could not reach AskSkull server." },
       ]);
     } finally {
       setLoading(false);
@@ -73,7 +91,13 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="relative flex h-screen overflow-hidden bg-slate-50 dark:bg-[#13111c] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+      {/* Ambient Glassy Orbs (Logo Neon Pink & Indigo) */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="animate-float-slow absolute -top-24 -left-24 h-96 w-96 rounded-full bg-pink-500/15 dark:bg-pink-500/15 blur-3xl" />
+        <div className="animate-float-reverse absolute bottom-0 right-0 h-[28rem] w-[28rem] rounded-full bg-indigo-500/15 dark:bg-indigo-500/15 blur-3xl" />
+      </div>
+
       <Sidebar
         chats={chats}
         activeChatId={activeChatId}
@@ -83,7 +107,7 @@ export default function App() {
             setActiveChatId(found._id);
             setMessages(found.messages);
           }
-          setSidebarOpen(false);
+          if (window.innerWidth < 1024) setSidebarOpen(false);
         }}
         onNewChat={handleNewChat}
         onDeleteChat={handleDeleteChat}
@@ -91,8 +115,13 @@ export default function App() {
         onClose={() => setSidebarOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <Navbar onOpenSidebar={() => setSidebarOpen(true)} />
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+        <Navbar
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={toggleSidebar}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
         <ChatWindow
           messages={messages}
           loading={loading}
