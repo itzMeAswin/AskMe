@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import Navbar from "./components/Navbar";
 import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
+
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000/api";
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -11,10 +13,25 @@ export default function App() {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    fetch(`${API_URL}/chats`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) setChats(data);
+      })
+      .catch(() => {});
+  }, []);
+
   const handleNewChat = () => {
     setActiveChatId(null);
     setMessages([]);
     setSidebarOpen(false);
+  };
+
+  const handleDeleteChat = async (id) => {
+    setChats((prev) => prev.filter((c) => c._id !== id));
+    if (activeChatId === id) handleNewChat();
+    await fetch(`${API_URL}/chats/${id}`, { method: "DELETE" });
   };
 
   const handleSend = async (promptText) => {
@@ -23,7 +40,7 @@ export default function App() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:5000/api/chat", {
+      const res = await fetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -40,6 +57,10 @@ export default function App() {
       if (!activeChatId && data.chat) {
         setActiveChatId(data.chat._id);
         setChats((prev) => [data.chat, ...prev]);
+      } else if (data.chat) {
+        setChats((prev) =>
+          prev.map((c) => (c._id === data.chat._id ? data.chat : c))
+        );
       }
     } catch (err) {
       setMessages([
@@ -65,10 +86,7 @@ export default function App() {
           setSidebarOpen(false);
         }}
         onNewChat={handleNewChat}
-        onDeleteChat={(id) => {
-          setChats((prev) => prev.filter((c) => c._id !== id));
-          if (activeChatId === id) handleNewChat();
-        }}
+        onDeleteChat={handleDeleteChat}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
