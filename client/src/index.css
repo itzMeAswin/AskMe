@@ -2,44 +2,76 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Custom sleek scrollbars across desktop & tablet */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(236, 72, 153, 0.35) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: rgba(236, 72, 153, 0.35);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(236, 72, 153, 0.65);
+  }
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes floatSlow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(24px, -18px, 0) scale(1.06);
+    transform: translate3d(18px, 14px, 0) scale(1.05);
   }
 }
 
 @keyframes floatReverse {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-22px, 20px, 0) scale(1.08);
+    transform: translate3d(-18px, -14px, 0) scale(1.05);
   }
 }
 
-@keyframes messageRise {
-  0% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.985);
-    filter: blur(4px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes glassShine {
-  0% {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-20deg);
-  }
+.animate-message-in {
+  animation: messageIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-float-slow {
@@ -47,13 +79,10 @@
 }
 
 .animate-float-reverse {
-  animation: floatReverse 15s ease-in-out infinite;
+  animation: floatReverse 14s ease-in-out infinite;
 }
 
-.animate-message-in {
-  animation: messageRise 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
+/* Glass shimmer sweep on hover */
 .glass-shimmer {
   position: relative;
   overflow: hidden;
@@ -63,37 +92,17 @@
   content: "";
   position: absolute;
   inset: 0;
-  width: 45%;
+  transform: translateX(-100%);
   background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.28),
-    transparent
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 75%
   );
-  transform: translateX(-120%) skewX(-20deg);
-  transition: none;
+  transition: transform 0.65s ease;
   pointer-events: none;
 }
 
 .glass-shimmer:hover::after {
-  animation: glassShine 0.85s ease forwards;
-}
-
-/* Custom sleek scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(236, 72, 153, 0.3);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(236, 72, 153, 0.55);
+  transform: translateX(100%);
 }

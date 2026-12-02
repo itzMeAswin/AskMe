@@ -1,13 +1,17 @@
 const mongoose = require("mongoose");
 
-const messageSchema = new mongoose.Schema({
-  role: { type: String, enum: ["user", "model"], required: true },
-  text: { type: String, required: true },
-});
+const messageSchema = new mongoose.Schema(
+  {
+    role: { type: String, enum: ["user", "model"], required: true },
+    text: { type: String, required: true },
+  },
+  { _id: false }
+);
 
 const chatSchema = new mongoose.Schema(
   {
-    title: { type: String, default: "New Conversation" },
+    userId: { type: String, default: "guest", index: true },
+    title: { type: String, default: "New Chat" },
     messages: [messageSchema],
   },
   { timestamps: true }
