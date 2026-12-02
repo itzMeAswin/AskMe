@@ -1,5 +1,6 @@
 ﻿const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
+const CopyWebpackPlugin = require("copy-webpack-plugin");
 const webpack = require("webpack");
 require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 
@@ -39,6 +40,15 @@ module.exports = (env, argv) => {
       ],
     },
     plugins: [
+      new CopyWebpackPlugin({
+  patterns: [
+    {
+      from: "public",
+      to: ".",
+      noErrorOnMissing: true,
+    },
+  ],
+}),
       new webpack.DefinePlugin({
         "process.env.REACT_APP_API_URL": JSON.stringify(
           process.env.REACT_APP_API_URL || ""
