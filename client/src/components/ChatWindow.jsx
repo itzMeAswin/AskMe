@@ -96,7 +96,7 @@ export default function ChatWindow({ messages, loading, user }) {
 
   if (messages.length === 0 && !loading) {
     return (
-      <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center px-3.5 sm:px-6 lg:px-10 py-6 sm:py-10">
+      <div className="flex-1 overflow-y-auto flex flex-col items-center justify-start sm:justify-center px-3.5 sm:px-6 lg:px-10 pt-[calc(4.75rem+env(safe-area-inset-top))] sm:pt-24 lg:pt-28 pb-6 sm:pb-10">
         <div className="animate-message-in max-w-5xl w-full text-center space-y-6 sm:space-y-8 my-auto">
           {/* Brand Hero */}
           <div className="space-y-3 sm:space-y-4">
@@ -167,7 +167,7 @@ export default function ChatWindow({ messages, loading, user }) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto px-2.5 sm:px-5 lg:px-8 xl:px-12 py-4 sm:py-6">
+    <div className="flex-1 overflow-y-auto px-2.5 sm:px-5 lg:px-8 xl:px-12 pt-[calc(4.5rem+env(safe-area-inset-top))] sm:pt-20 lg:pt-24 pb-4 sm:pb-6">
       <div className="max-w-3xl lg:max-w-4xl 2xl:max-w-5xl mx-auto space-y-4 sm:space-y-6">
         {messages.map((msg, idx) => {
           const isUser = msg.role === "user";
